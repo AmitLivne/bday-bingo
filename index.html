@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>בינגו 70 שנה!</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+            position: relative;
+        }
+
+        #welcomeScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e1b4b, #0f172a);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.6s ease, visibility 0.6s;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #welcomeScreen h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #f43f5e, #ec4899, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(236, 72, 153, 0.3);
+            animation: pulseTitle 2s infinite alternate;
+            line-height: 1.3;
+        }
+
+        .start-game-btn {
+            background: linear-gradient(135deg, #ec4899, #6366f1);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+            transition: transform 0.1s, box-shadow 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .start-game-btn:active { transform: scale(0.95); }
+
+        #welcomeScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .counter {
+            font-size: 1.1rem;
+            color: #818cf8;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .card-container {
+            width: 100%;
+            max-width: 360px;
+            height: 480px;
+            perspective: 1000px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #4f46e5, #3730a3);
+            border: 2px solid #6366f1;
+        }
+
+        .lottery-box {
+            font-size: 4.5rem;
+            font-weight: 800;
+            background: rgba(0, 0, 0, 0.2);
+            width: 150px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            border: 4px dashed #818cf8;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255,255,255,0.4);
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .rolling {
+            animation: jitter 0.1s infinite alternate;
+            border-color: #f43f5e !important;
+            color: #f43f5e !important;
+        }
+
+        /* הוספת אנימציית גדילה והקטנה (פעימה) למספר המנצח */
+        .winner-number {
+            color: #10b981;
+            border-color: #10b981;
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+            animation: popWinner 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.5) forwards;
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, #1e1b4b, #111827);
+            border: 2px solid #4338ca;
+            transform: rotateY(180deg);
+            justify-content: space-between;
+        }
+
+        .bingo-ball-header {
+            width: 65px;
+            height: 65px;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e2e8f0 50%, #cbd5e1 100%);
+            border-radius: 50%;
+            color: #0f172a;
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset -4px -4px 10px rgba(0,0,0,0.15), 0 8px 16px rgba(0,0,0,0.3);
+            border: 3px solid #ffffff;
+            margin-top: 5px;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            line-height: 1.4;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            color: #f8fafc;
+        }
+
+        .options-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .option-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            text-align: right;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .option-item.reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .btn {
+            background: #ec4899;
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(236, 72, 153, 0.4);
+            transition: transform 0.1s, background 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled {
+            background: #334155;
+            color: #64748b;
+            box-shadow: none;
+        }
+
+        @keyframes jitter {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.05) rotate(2deg); }
+        }
+
+        @keyframes pulseTitle {
+            0% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(236,72,153,0.2)); }
+            100% { transform: scale(1.03); filter: drop-shadow(0 0 20px rgba(236,72,153,0.6)); }
+        }
+
+        /* הגדרת אנימציית הפעימה החגיגית */
+        @keyframes popWinner {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); } /* גדל ב-30% בשיא */
+            100% { transform: scale(1); } /* חוזר לגודל המקורי */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="welcomeScreen">
+        <h1>בינגו יום הולדת 70 שנה לבוש!</h1>
+        <button class="start-game-btn" id="startPlayBtn">התחל משחק</button>
+    </div>
+
+    <div class="counter" id="counter">שאלות נותרו: 25</div>
+
+    <div class="card-container">
+        <div class="card" id="card">
+            
+            <div class="card-face card-back">
+                <div class="lottery-box" id="lotteryNum">?</div>
+                <p id="instructionText" style="opacity: 0.8; font-weight: 500;">לשאלה הבאה!</p>
+            </div>
+
+            <div class="card-face card-front">
+                <div class="bingo-ball-header" id="questionNumHeader">0</div>
+                <div class="question-text" id="questionDisplay">השאלה תופיע כאן</div>
+                
+                <div class="options-container" id="optionsContainer"></div>
+                
+                <div style="height: 5px;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <button class="btn" id="actionBtn">הגרל שאלה</button>
+
+    <script>
+        const masterQuestions = [
+            { q: "כמה מגנטים יש בבית?", a: ["מתחת ל-30", "בין 30 ל-45", "בין 45 ל-60", "יותר מ-60"] },
+            { q: "אם לא ראית טלוויזיה השבוע, על מה כדאי להתעדכן עם בוש?", a: ["הזוג החדש ב'חתונה ממבט ראשון'", "המודח האחרון ב'האח הגדול'", "ביצוע הגמר ב'הכוכב הבא'", "הנפילה בריקוד הצ'ה צ'ה ב'רוקדים עם כוכבים'"] },
+            { q: "כשענת נוסעת, לטענת בוש, מי מגיעה הביתה?", a: ["הפולנייה", "התימנייה", "הרוסייה", "הפרסייה"] },
+            { q: "מה מהבאים השיר האהוב על בוש?", a: ["'Can't Help Falling in Love' - אלביס", "'Somethin' Stupid' - פרנק סינטרה", "'Yesterday' - ביטלס", "'Hotel California' - האיגלס (The Eagles)"] },
+            { q: "למשפחה היה תוכי מדבר, איך קראו לו?", a: ["מוצרט", "ג'קו", "בובי", "gוליבר"] },
+            { q: "על מה אבא לא ניגן מעולם?", a: ["גיטרה", "דרבוקה", "אורגן", "מפוחית"] },
+            { q: "מהי הסדרה האהובה על בוש?", a: ["הגשש החיוור", "מיסטר בין", "המלון של פולטי", "כל התשובות נכונות"] },
+            { q: "מה אבא חגג איתנו הילדים בספונטניות בכיכר רבין?", a: ["זכייה באירוויזיון 98", "זכייה של מכבי תל אביב באליפות אירופה בכדורסל", "הפסקת אש עם איראן"] },
+            { q: "עם כמה טלפונים נכנס בשוגג לבריכה?", a: ["0", "1", "2", "יותר"] },
+            { q: "מה לא נכלל ברפרטואר הקולינרי של בוש?", a: ["צ'יפס מתנפח", "מרק תירס", "מלבי", "שניצלים"] },
+            { q: "איך ענת קוראת לבוש כשהיא כועסת עליו?", a: ["אבי", "אברהם", "מר ליבנה", "אברם"] },
+            { q: "מה יש יותר בבית?", a: ["פיקסים ופיות", "מגנטים", "מנדלות", "כבלים"] },
+            { q: "אצל מי מהבאים הופיע אבא בתור קוסם?", a: ["עבריין מוכר", "זמר מפורסם", "שר בממשלה", "שחקן נבחרת ישראל בכדורגל"] },
+            { q: "נכון או לא - בוש יודע לדבר מהבטן?", a: ["נכון", "לא נכון"] },
+            { q: "איפה בוש היה פעם ראשונה בחו\"ל?", a: ["פריז", "לונדון", "אמסטרדם", "רומא"] },
+            { q: "במה מהבאים לא השתתף מעולם?", a: ["קבוצת באולינג", "חבורת זמר", "ריקודי עם", "מופע קסמים משפחתי עם אחיו זאבי"] },
+            { q: "על מה תשאלו את אבא ולא תקבלו תשובה?", a: ["העפיפונים הנועזים", "הבונים החופשיים", "המיסטיקנים הסיניים", "האבטיחים המתפוצצים"] },
+            { q: "מה לעולם לא תמצאו אצלו בצלחת?", a: ["דג סלמון", "ביצת עין", "פיצה אנשובי", "גבינת עיזים"] },
+            { q: "מה הנתון הגבוה מבין השניים?", a: ["מספר השנים שבהן הוא עישן", "מספר השנים שעברו מאז שהפסיק לעשן"] },
+            { q: "איפה בוש נולד?", a: ["דרום תל אביב", "צפון תל אביב", "רמת גן", "חולון"] },
+            { q: "מה בוש עשה במשך תקופת זמן ארוכה יותר?", a: ["עיצוב עוגות מבצק סוכר", "פיסול אבטיחים", "מופעי קסמים", "הפרחת עפיפונים"] },
+            { q: "מה היה הדגם של האופנוע הראשון שהיה ברשותו?", a: ["Aprilia", "Joyride", "VS", "Yamaha"] },
+            { q: "מה בוש עשה במהלך שירותו הצבאי?", a: ["נהג בוס", "חובש קרבי", "צלם צבאי", "יותר מתשובה אחת נכונה"] },
+            { q: "איך חגגנו לבוש את יום הולדת 50?", a: ["מצנחי רחיפה", "שירה בציבור בפארק", "ריקודי עם בטיילת", "ארוחת שף פרטית"] },
+            { q: "איזו עוגה מבצק סוכר פיסל קודם?", a: ["ציצילדת", "הגן הקסום", "עדיקוש בת 30", "עמית אתה אס אמיתי"] }
+        ];
+
+        let dynamicDeck = [];
+        let isFlipped = false;
+        let isRolling = false;
+
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const startPlayBtn = document.getElementById('startPlayBtn');
+        const card = document.getElementById('card');
+        const lotteryNum = document.getElementById('lotteryNum');
+        const instructionText = document.getElementById('instructionText');
+        const questionNumHeader = document.getElementById('questionNumHeader');
+        const questionDisplay = document.getElementById('questionDisplay');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const counterDisplay = document.getElementById('counter');
+        const actionBtn = document.getElementById('actionBtn');
+
+        startPlayBtn.addEventListener('click', () => {
+            welcomeScreen.classList.add('hidden');
+        });
+
+        function initGame() {
+            dynamicDeck = masterQuestions.map((item, index) => {
+                return { q: item.q, a: item.a, id: index + 1 };
+            });
+
+            for (let i = dynamicDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [dynamicDeck[i], dynamicDeck[j]] = [dynamicDeck[j], dynamicDeck[i]];
+            }
+            updateCounter();
+        }
+
+        function updateCounter() {
+            counterDisplay.textContent = `שאלות נותרו: ${dynamicDeck.length}`;
+        }
+
+        function handleAction() {
+            if (isRolling) return; 
+
+            if (isFlipped) {
+                card.classList.remove('flipped');
+                isFlipped = false;
+                lotteryNum.classList.remove('winner-number');
+                lotteryNum.textContent = "?";
+                instructionText.textContent = "לשאלה הבאה!";
+                actionBtn.textContent = "הגרל שאלה";
+                
+                if (dynamicDeck.length === 0) {
+                    lotteryNum.textContent = "סוף";
+                    instructionText.textContent = "סיימתם את כל השאלות!";
+                    actionBtn.textContent = "התחל מחדש";
+                }
+                return;
+            }
+
+            if (dynamicDeck.length === 0) {
+                initGame();
+                lotteryNum.classList.remove('winner-number');
+                lotteryNum.textContent = "?";
+                instructionText.textContent = "החפיסה אותחלה! לחצו כדי להגריל.";
+                actionBtn.textContent = "הגרל שאלה";
+                return;
+            }
+
+            isRolling = true;
+            actionBtn.disabled = true;
+            lotteryNum.classList.add('rolling');
+            instructionText.textContent = "בוחר שאלה רנדומלית...";
+
+            let cycles = 0;
+            const maxCycles = 15; 
+            
+            const interval = setInterval(() => {
+                lotteryNum.textContent = Math.floor(Math.random() * 25) + 1;
+                cycles++;
+
+                if (cycles >= maxCycles) {
+                    clearInterval(interval);
+                    
+                    const currentItem = dynamicDeck.pop();
+                    
+                    lotteryNum.classList.remove('rolling');
+                    lotteryNum.classList.add('winner-number'); // קלאס שמפעיל את צבע הירוק ואת הפעימה החדשה
+                    lotteryNum.textContent = currentItem.id; 
+                    instructionText.textContent = "המספר נבחר! כעת עוברים לשאלה...";
+                    
+                    questionNumHeader.textContent = currentItem.id;
+                    questionDisplay.textContent = currentItem.q;
+                    optionsContainer.innerHTML = ""; 
+                    
+                    currentItem.a.forEach((optionText, idx) => {
+                        const optDiv = document.createElement('div');
+                        optDiv.className = 'option-item';
+                        optDiv.textContent = `${idx + 1}. ${optionText}`; 
+                        optionsContainer.appendChild(optDiv);
+                    });
+
+                    setTimeout(() => {
+                        card.classList.add('flipped');
+                        isFlipped = true;
+                        isRolling = false;
+                        actionBtn.disabled = false;
+                        actionBtn.textContent = "לשאלה הבאה";
+                        updateCounter();
+
+                        setTimeout(() => {
+                            const items = document.querySelectorAll('.option-item');
+                            items.forEach((item, index) => {
+                                setTimeout(() => {
+                                    item.classList.add('reveal');
+                                }, index * 300); 
+                            });
+                        }, 4500); 
+
+                    }, 2000);
+                }
+            }, 80); 
+        }
+
+        actionBtn.addEventListener('click', handleAction);
+        initGame();
+    </script>
+</body>
+</html>
